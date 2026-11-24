@@ -51,8 +51,8 @@ spec:
             - { name: GOMEMLIMIT, value: 600MiB }
           readinessProbe: { httpGet: { path: /api/health, port: 3000 } }
           resources:
-            requests: { cpu: 20m, memory: 96Mi }
-            limits: { memory: 768Mi }
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 1Gi }
           volumeMounts:
             - { name: data, mountPath: /var/lib/grafana }
             - { name: datasources, mountPath: /etc/grafana/provisioning/datasources }

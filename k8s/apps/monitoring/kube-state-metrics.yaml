@@ -1,6 +1,6 @@
-# Turns VolSync ReplicationSource status (last sync time, result) into metrics. Only that: the
-# default kube-state-metrics families are disabled to keep it tiny; cAdvisor and node-exporter
-# already cover the rest.
+# Turns VolSync ReplicationSource status (last sync time, result) and container restart reasons
+# (OOMKilled, Error, ...) into metrics. Everything else is filtered out to keep it tiny; cAdvisor
+# and node-exporter already cover the rest.
 apiVersion: v1
 kind: ServiceAccount
 metadata: { name: kube-state-metrics, namespace: monitoring }
@@ -14,6 +14,9 @@ rules:
     verbs: [get, list, watch]
   - apiGroups: [volsync.backube]
     resources: [replicationsources]
+    verbs: [list, watch]
+  - apiGroups: [""]
+    resources: [pods]
     verbs: [list, watch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -70,13 +73,14 @@ spec:
           image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0
           args:
             - --port=8080
-            - --custom-resource-state-only=true
+            - --resources=pods
+            - --metric-allowlist=kube_pod_container_status_restarts_total,kube_pod_container_status_last_terminated_reason,volsync_backup_.*
             - --custom-resource-state-config-file=/config/custom-resource.yml
           ports: [{ name: metrics, containerPort: 8080 }]
           readinessProbe: { httpGet: { path: /readyz, port: 8081 } }
           resources:
             requests: { cpu: 5m, memory: 24Mi }
-            limits: { memory: 128Mi }
+            limits: { memory: 192Mi }
           securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false }
           volumeMounts: [{ name: config, mountPath: /config, readOnly: true }]
       volumes: [{ name: config, configMap: { name: kube-state-metrics-config } }]
