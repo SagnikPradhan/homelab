@@ -9,7 +9,5 @@ spec:
   selector: { app: frigate }
   ports:
     - { name: ui, port: 8971, targetPort: 8971 }
-    - { name: rtsp, port: 8554, targetPort: 8554 }
     - { name: webrtc-tcp, port: 8555, targetPort: 8555, protocol: TCP }
     - { name: webrtc-udp, port: 8555, targetPort: 8555, protocol: UDP }
-    - { name: go2rtc, port: 1984, targetPort: 1984 }
