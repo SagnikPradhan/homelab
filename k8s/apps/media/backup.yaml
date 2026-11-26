@@ -85,6 +85,23 @@ spec:
 ---
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationSource
+metadata: { name: jellyfin, namespace: media }
+spec:
+  sourcePVC: jellyfin
+  trigger:
+    schedule: "30 */6 * * *"
+  restic:
+    repository: restic-jellyfin
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 1Gi
+    retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
 metadata: { name: decypharr, namespace: media }
 spec:
   sourcePVC: decypharr

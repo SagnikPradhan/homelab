@@ -22,4 +22,5 @@ cluster_apps_backups:
   - { ns: media, pvc: radarr }
   - { ns: media, pvc: mylar3 }
   - { ns: media, pvc: komga }
+  - { ns: media, pvc: jellyfin }
   - { ns: media, pvc: decypharr }

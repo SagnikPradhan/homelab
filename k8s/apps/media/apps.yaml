@@ -250,3 +250,47 @@ metadata: { name: decypharr, namespace: media }
 spec:
   selector: { app: decypharr }
   ports: [{ port: 8282, targetPort: 8282 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: jellyfin, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: jellyfin } }
+  template:
+    metadata: { labels: { app: jellyfin } }
+    spec:
+      enableServiceLinks: false
+      # 992 owns /dev/dri/renderD128 on the host; Frigate shares the GPU (count: 2 in the device plugin).
+      securityContext: { fsGroup: 1000, runAsUser: 1000, runAsGroup: 1000, supplementalGroups: [992] }
+      containers:
+        - name: jellyfin
+          image: jellyfin/jellyfin:latest
+          ports: [{ containerPort: 8096 }]
+          env:
+            - { name: TZ, value: Etc/UTC }
+            - { name: LIBVA_DRIVER_NAME, value: radeonsi }
+          readinessProbe: { httpGet: { path: /health, port: 8096 } }
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 3Gi, homelab.local/gpu: 1 }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: cache, mountPath: /cache }
+            - { name: media, mountPath: /data, readOnly: true }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: jellyfin }
+        # Transcodes and image cache are rebuilt on demand, so they stay off the backed-up volume.
+        - name: cache
+          emptyDir: { sizeLimit: 20Gi }
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: jellyfin, namespace: media }
+spec:
+  selector: { app: jellyfin }
+  ports: [{ port: 8096, targetPort: 8096 }]
