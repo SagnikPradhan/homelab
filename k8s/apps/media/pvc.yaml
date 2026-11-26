@@ -42,3 +42,12 @@ spec:
   storageClassName: zfs
   resources:
     requests: { storage: 1Gi }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: decypharr, namespace: media }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: zfs
+  resources:
+    requests: { storage: 256Mi }

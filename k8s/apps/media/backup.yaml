@@ -82,3 +82,20 @@ spec:
     pruneIntervalDays: 7
     cacheCapacity: 256Mi
     retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata: { name: decypharr, namespace: media }
+spec:
+  sourcePVC: decypharr
+  trigger:
+    schedule: "45 */6 * * *"
+  restic:
+    repository: restic-decypharr
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }

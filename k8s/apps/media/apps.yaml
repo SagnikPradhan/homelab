@@ -203,3 +203,50 @@ metadata: { name: komga, namespace: media }
 spec:
   selector: { app: komga }
   ports: [{ port: 25600, targetPort: 25600 }]
+---
+# Decypharr poses as qBittorrent and hands torrents to TorBox, then downloads the finished files
+# over HTTP into /data/downloads/decypharr/<category>. Hearsay (a public P2P network that shares
+# hashes of what you download) is off.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: decypharr, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: decypharr } }
+  template:
+    metadata: { labels: { app: decypharr } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: decypharr
+          image: cy01/blackhole:latest
+          ports: [{ containerPort: 8282 }]
+          env:
+            - { name: PUID, value: "1000" }
+            - { name: PGID, value: "1000" }
+            - { name: UMASK, value: "002" }
+            - { name: TZ, value: Etc/UTC }
+            - { name: USE_AUTH, value: "true" }
+            - { name: DOWNLOAD_FOLDER, value: /data/downloads/decypharr }
+            - { name: HEARSAY__DISABLED, value: "true" }
+          readinessProbe: { httpGet: { path: /version, port: 8282 } }
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /app }
+            - { name: media, mountPath: /data }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: decypharr }
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: decypharr, namespace: media }
+spec:
+  selector: { app: decypharr }
+  ports: [{ port: 8282, targetPort: 8282 }]

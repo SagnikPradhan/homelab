@@ -69,3 +69,4 @@ spec:
         - { port: 7878, protocol: TCP }
         - { port: 8090, protocol: TCP }
         - { port: 25600, protocol: TCP }
+        - { port: 8282, protocol: TCP }
