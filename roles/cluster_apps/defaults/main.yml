@@ -5,6 +5,7 @@ cluster_apps_list:
   - frigate
   - paisa
   - monitoring
+  - media
 
 # namespace / pvc pairs that get a restic repo (one repo per PVC on the Storage Box)
 cluster_apps_backups:
@@ -15,3 +16,9 @@ cluster_apps_backups:
   - { ns: paisa, pvc: paisa }
   # dashboards/users; VictoriaMetrics data is deliberately not backed up
   - { ns: monitoring, pvc: grafana }
+  # app configs only; the media volume is replaceable and deliberately not backed up
+  - { ns: media, pvc: prowlarr }
+  - { ns: media, pvc: sonarr }
+  - { ns: media, pvc: radarr }
+  - { ns: media, pvc: mylar3 }
+  - { ns: media, pvc: komga }

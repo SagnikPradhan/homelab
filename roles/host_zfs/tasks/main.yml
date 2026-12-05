@@ -61,3 +61,25 @@
       {{ 'pool ' + host_zfs_pool + ': ' + host_zfs_pool_state.stdout
       if host_zfs_pool_state.rc == 0
       else 'pool ' + host_zfs_pool + ' not created yet (run legacy/migrate.yml)' }}
+
+- name: Create the media dataset
+  become: true
+  become_user: root
+  community.general.zfs:
+    name: "{{ host_zfs_media_dataset }}"
+    state: present
+    extra_zfs_properties:
+      recordsize: 1M
+      quota: "{{ host_zfs_media_quota }}"
+  when: host_zfs_pool_state.rc == 0
+
+- name: Give the media pods ownership of the media dataset
+  become: true
+  become_user: root
+  ansible.builtin.file:
+    path: "{{ host_zfs_mountpoint }}/media"
+    state: directory
+    owner: "{{ host_zfs_media_uid }}"
+    group: "{{ host_zfs_media_gid }}"
+    mode: "2775"
+  when: host_zfs_pool_state.rc == 0

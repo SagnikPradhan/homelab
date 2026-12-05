@@ -1,0 +1,84 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata: { name: prowlarr, namespace: media }
+spec:
+  sourcePVC: prowlarr
+  trigger:
+    schedule: "0 */6 * * *"
+  restic:
+    repository: restic-prowlarr
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata: { name: sonarr, namespace: media }
+spec:
+  sourcePVC: sonarr
+  trigger:
+    schedule: "5 */6 * * *"
+  restic:
+    repository: restic-sonarr
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata: { name: radarr, namespace: media }
+spec:
+  sourcePVC: radarr
+  trigger:
+    schedule: "10 */6 * * *"
+  restic:
+    repository: restic-radarr
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata: { name: mylar3, namespace: media }
+spec:
+  sourcePVC: mylar3
+  trigger:
+    schedule: "15 */6 * * *"
+  restic:
+    repository: restic-mylar3
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata: { name: komga, namespace: media }
+spec:
+  sourcePVC: komga
+  trigger:
+    schedule: "20 */6 * * *"
+  restic:
+    repository: restic-komga
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }

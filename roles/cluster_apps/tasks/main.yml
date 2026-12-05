@@ -36,6 +36,10 @@
       name: mosquitto-pwfile
       args: '--from-literal=pwfile="$V1"'
       v1: "{{ mqtt_password_file }}"
+    - ns: media
+      name: media-hosts
+      args: '--from-literal=ALLOWEDHOSTS="$V1"'
+      v1: "localhost,*.{{ media_domain }},*.media.svc.cluster.local"
     - { ns: monitoring, name: grafana, args: '--from-literal=admin_password="$V1"', v1: "{{ grafana_admin_password }}" }
     - ns: frigate
       name: frigate-env

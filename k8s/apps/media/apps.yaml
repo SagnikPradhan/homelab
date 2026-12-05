@@ -1,0 +1,205 @@
+# The media volume is a hostPath on the tank/media dataset (see roles/host_zfs): ZFS-LocalPV mounts
+# a volume into one pod only, and these apps must share it.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: prowlarr, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: prowlarr } }
+  template:
+    metadata: { labels: { app: prowlarr } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: prowlarr
+          image: lscr.io/linuxserver/prowlarr:latest
+          ports: [{ containerPort: 9696 }]
+          env:
+            - { name: PUID, value: "1000" }
+            - { name: PGID, value: "1000" }
+            - { name: UMASK, value: "002" }
+            - { name: TZ, value: Etc/UTC }
+            - { name: PROWLARR__AUTH__METHOD, value: Forms }
+            - { name: PROWLARR__AUTH__REQUIRED, value: Enabled }
+            - { name: PROWLARR__SERVER__ALLOWEDHOSTS, valueFrom: { secretKeyRef: { name: media-hosts, key: ALLOWEDHOSTS } } }
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: prowlarr }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: prowlarr, namespace: media }
+spec:
+  selector: { app: prowlarr }
+  ports: [{ port: 9696, targetPort: 9696 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: sonarr, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: sonarr } }
+  template:
+    metadata: { labels: { app: sonarr } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: sonarr
+          image: lscr.io/linuxserver/sonarr:latest
+          ports: [{ containerPort: 8989 }]
+          env:
+            - { name: PUID, value: "1000" }
+            - { name: PGID, value: "1000" }
+            - { name: UMASK, value: "002" }
+            - { name: TZ, value: Etc/UTC }
+            - { name: SONARR__AUTH__METHOD, value: Forms }
+            - { name: SONARR__AUTH__REQUIRED, value: Enabled }
+            - { name: SONARR__SERVER__ALLOWEDHOSTS, valueFrom: { secretKeyRef: { name: media-hosts, key: ALLOWEDHOSTS } } }
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: media, mountPath: /data }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: sonarr }
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: sonarr, namespace: media }
+spec:
+  selector: { app: sonarr }
+  ports: [{ port: 8989, targetPort: 8989 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: radarr, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: radarr } }
+  template:
+    metadata: { labels: { app: radarr } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: radarr
+          image: lscr.io/linuxserver/radarr:latest
+          ports: [{ containerPort: 7878 }]
+          env:
+            - { name: PUID, value: "1000" }
+            - { name: PGID, value: "1000" }
+            - { name: UMASK, value: "002" }
+            - { name: TZ, value: Etc/UTC }
+            - { name: RADARR__AUTH__METHOD, value: Forms }
+            - { name: RADARR__AUTH__REQUIRED, value: Enabled }
+            - { name: RADARR__SERVER__ALLOWEDHOSTS, valueFrom: { secretKeyRef: { name: media-hosts, key: ALLOWEDHOSTS } } }
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: media, mountPath: /data }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: radarr }
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: radarr, namespace: media }
+spec:
+  selector: { app: radarr }
+  ports: [{ port: 7878, targetPort: 7878 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mylar3, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: mylar3 } }
+  template:
+    metadata: { labels: { app: mylar3 } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: mylar3
+          image: lscr.io/linuxserver/mylar3:latest
+          ports: [{ containerPort: 8090 }]
+          env:
+            - { name: PUID, value: "1000" }
+            - { name: PGID, value: "1000" }
+            - { name: UMASK, value: "002" }
+            - { name: TZ, value: Etc/UTC }
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: media, mountPath: /data }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: mylar3 }
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mylar3, namespace: media }
+spec:
+  selector: { app: mylar3 }
+  ports: [{ port: 8090, targetPort: 8090 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: komga, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: komga } }
+  template:
+    metadata: { labels: { app: komga } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+        - name: komga
+          image: gotson/komga:latest
+          ports: [{ containerPort: 25600 }]
+          env:
+            - { name: JAVA_TOOL_OPTIONS, value: -Xmx1g }
+          readinessProbe: { httpGet: { path: /actuator/health, port: 25600 } }
+          resources:
+            requests: { cpu: 50m, memory: 512Mi }
+            limits: { memory: 2Gi }
+          volumeMounts:
+            - { name: config, mountPath: /config }
+            - { name: media, mountPath: /data, readOnly: true }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: komga }
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: komga, namespace: media }
+spec:
+  selector: { app: komga }
+  ports: [{ port: 25600, targetPort: 25600 }]
