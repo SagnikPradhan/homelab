@@ -102,6 +102,23 @@ spec:
 ---
 apiVersion: volsync.backube/v1alpha1
 kind: ReplicationSource
+metadata: { name: seerr, namespace: media }
+spec:
+  sourcePVC: seerr
+  trigger:
+    schedule: "40 */6 * * *"
+  restic:
+    repository: restic-seerr
+    copyMethod: Snapshot
+    volumeSnapshotClassName: zfs
+    storageClassName: zfs
+    accessModes: [ReadWriteOnce]
+    pruneIntervalDays: 7
+    cacheCapacity: 256Mi
+    retain: { daily: 7, weekly: 4, monthly: 6 }
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
 metadata: { name: decypharr, namespace: media }
 spec:
   sourcePVC: decypharr

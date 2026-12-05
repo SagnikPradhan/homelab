@@ -60,3 +60,12 @@ spec:
   storageClassName: zfs
   resources:
     requests: { storage: 5Gi }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: seerr, namespace: media }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: zfs
+  resources:
+    requests: { storage: 1Gi }

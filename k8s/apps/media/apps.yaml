@@ -294,3 +294,39 @@ metadata: { name: jellyfin, namespace: media }
 spec:
   selector: { app: jellyfin }
   ports: [{ port: 8096, targetPort: 8096 }]
+---
+# Seerr: search and request movies/shows with a Jellyfin login; requests go to Sonarr/Radarr.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: seerr, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: seerr } }
+  template:
+    metadata: { labels: { app: seerr } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { fsGroup: 1000, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+        - name: seerr
+          image: ghcr.io/seerr-team/seerr:v3
+          ports: [{ containerPort: 5055 }]
+          env:
+            - { name: TZ, value: Etc/UTC }
+          readinessProbe: { httpGet: { path: /api/v1/settings/public, port: 5055 } }
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /app/config }
+      volumes:
+        - name: config
+          persistentVolumeClaim: { claimName: seerr }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: seerr, namespace: media }
+spec:
+  selector: { app: seerr }
+  ports: [{ port: 5055, targetPort: 5055 }]
