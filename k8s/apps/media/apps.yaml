@@ -330,3 +330,41 @@ metadata: { name: seerr, namespace: media }
 spec:
   selector: { app: seerr }
   ports: [{ port: 5055, targetPort: 5055 }]
+---
+# Web file manager on the whole media dataset, for filing manga by hand (browse, upload, rename and
+# move, delete). Stateless and has no login of its own: Cloudflare Access is the only gate.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: dufs, namespace: media }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: dufs } }
+  template:
+    metadata: { labels: { app: dufs } }
+    spec:
+      enableServiceLinks: false
+      securityContext: { runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true }
+      containers:
+        - name: dufs
+          image: sigoden/dufs:v0.47.0
+          ports: [{ containerPort: 5000 }]
+          env:
+            - { name: DUFS_SERVE_PATH, value: /data }
+            - { name: DUFS_ALLOW_ALL, value: "true" }
+          readinessProbe: { tcpSocket: { port: 5000 } }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: media, mountPath: /data }
+      volumes:
+        - name: media
+          hostPath: { path: /tank/media, type: Directory }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: dufs, namespace: media }
+spec:
+  selector: { app: dufs }
+  ports: [{ port: 5000, targetPort: 5000 }]

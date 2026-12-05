@@ -69,6 +69,12 @@ Requests: search a title, hit Request, and Sonarr/Radarr fetch it.
 - Copy the API key (Settings → General) into Jellyfin Enhanced, with URL `http://seerr.media.svc.cluster.local:5055`.
   The Request button then shows in Jellyfin, including the LG TV app.
 
+## Dufs
+
+Web file manager on the whole media dataset, for filing manga by hand (browse, upload, rename and move, delete).
+It has no login of its own and can delete everything under `/data`, so Cloudflare Access is the only gate: publish
+`files-home` in the tunnel and never add an Access bypass for it.
+
 ## Cloudflare
 
 Hostnames live in the `sagnik_home` tunnel (Cloudflare dashboard), each pointing at `http://<app>.media.svc.cluster.local:<port>`.
@@ -83,3 +89,4 @@ since TV and phone apps can't do the Access login (Komga has its own login).
 - `comics-store-home` → Mylar
 - `indexer-home` → Prowlarr
 - `downloads-home` → Decypharr
+- `files-home` → Dufs (port 5000)

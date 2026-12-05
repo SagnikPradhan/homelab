@@ -72,3 +72,4 @@ spec:
         - { port: 8096, protocol: TCP }
         - { port: 8282, protocol: TCP }
         - { port: 5055, protocol: TCP }
+        - { port: 5000, protocol: TCP }
