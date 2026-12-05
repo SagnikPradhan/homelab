@@ -35,16 +35,17 @@
   ansible.builtin.assert:
     that:
       - >-
-        host_base_dkms_status.rc != 0 or
+        (host_base_dkms_status.stdout_lines | map('regex_replace', ',.*', '') | unique | list | length) ==
         (host_base_dkms_status.stdout_lines
           | select('search', 'installed')
-          | select('search', host_base_newest_kernel.stdout)
-          | list | length) == (host_base_dkms_status.stdout_lines | length)
+          | select('search', host_base_newest_kernel.stdout | regex_escape)
+          | map('regex_replace', ',.*', '') | unique | list | length)
     fail_msg: >-
-      dkms has modules not built for {{ host_base_newest_kernel.stdout }}:
+      A dkms module is not built for {{ host_base_newest_kernel.stdout }}:
       {{ host_base_dkms_status.stdout_lines }}. Install linux-headers-amd64 and run `dkms autoinstall`.
   when: host_base_dkms_status.rc == 0 and host_base_dkms_status.stdout_lines | length > 0
 
+# Debian does not create reboot-required for kernel upgrades, so also compare the running kernel.
 - name: Check if reboot is required
   become: true
   become_user: root
@@ -58,4 +59,4 @@
   become_user: root
   ansible.builtin.reboot:
     reboot_timeout: 600
-  when: host_base_reboot_required.stat.exists
+  when: host_base_reboot_required.stat.exists or ansible_kernel != host_base_newest_kernel.stdout
